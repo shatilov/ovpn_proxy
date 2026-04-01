@@ -1,0 +1,24 @@
+services:
+  ovpn-http-proxy:
+    build:
+      context: .
+    container_name: ${CONTAINER_NAME}
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    ports:
+      - "${HTTP_PROXY_BIND_IP}:${HTTP_PROXY_PORT}:${HTTP_PROXY_PORT}"
+      - "${SOCKS_PROXY_BIND_IP}:${SOCKS_PROXY_PORT}:${SOCKS_PROXY_PORT}"
+    restart: ${RESTART_POLICY}
+    volumes:
+      - ./${OVPN_CONFIG_FILE}:${OVPN_CONFIG_CONTAINER_PATH}:ro
+    environment:
+      - HTTP_PROXY_PORT=${HTTP_PROXY_PORT}
+      - SOCKS_PROXY_PORT=${SOCKS_PROXY_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl --silent --show-error --fail --proxy http://127.0.0.1:${HTTP_PROXY_PORT} ${HEALTHCHECK_URL} >/dev/null && curl --silent --show-error --fail --socks5-hostname 127.0.0.1:${SOCKS_PROXY_PORT} ${HEALTHCHECK_URL} >/dev/null"]
+      interval: ${HEALTHCHECK_INTERVAL}
+      timeout: ${HEALTHCHECK_TIMEOUT}
+      retries: ${HEALTHCHECK_RETRIES}
+      start_period: ${HEALTHCHECK_START_PERIOD}

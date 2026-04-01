@@ -1,0 +1,4 @@
+.env
+*.ovpn
+*.log
+.DS_Store
